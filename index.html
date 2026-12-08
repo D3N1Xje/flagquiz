@@ -1,101 +1,209 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FLAGQUIZ — denní výzva</title>
-<meta name="description" content="Stejných 10 vlajek pro celý svět. Jeden pokus denně.">
-<meta property="og:title" content="FLAGQUIZ — denní výzva">
-<meta property="og:description" content="Stejných 10 vlajek pro celý svět. Jeden pokus denně. Dáš jich víc?">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1c8ce8">
+<title>FlagCup – Can you name all 197 flags of the world?</title>
+<meta name="description" content="A flag quiz with a daily challenge and a world leaderboard. For iPhone and Android.">
+<!-- V den vydání odkomentovat (ukáže proužek „Otevřít v appce“ v Safari). ID appky je už doplněné.
+<meta name="apple-itunes-app" content="app-id=6815764928">
+-->
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚩</text></svg>">
+<meta property="og:title" content="FlagCup">
+<meta property="og:description" content="Can you name all 197 flags of the world?">
+<meta property="og:url" content="https://d3n1xje.github.io/flagquiz/">
+<meta property="og:image" content="https://d3n1xje.github.io/flagquiz/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FlagCup">
+<meta name="twitter:description" content="Can you name all 197 flags of the world?">
+<meta name="twitter:image" content="https://d3n1xje.github.io/flagquiz/img/og.png">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/Unbounded-ExtraBold.woff" as="font" type="font/woff" crossorigin>
 <style>
+  @font-face{font-family:"Unbounded";font-weight:800;font-style:normal;font-display:swap;src:url("fonts/Unbounded-ExtraBold.woff") format("woff");}
+  @font-face{font-family:"Unbounded";font-weight:500;font-style:normal;font-display:swap;src:url("fonts/Unbounded-Medium.woff") format("woff");}
   :root{
-    --bg:#0D0D0F; --card:#141416; --border:#3A3A3E; --accent:#22C55E;
-    --text:#F5F5F5; --text2:#8E8E93; --on-accent:#04340F; --danger:#E24B4A;
+    color-scheme:light;
+    --c1:#1c8ce8; --c2:#8750f4; --c3:#d63c9c;          /* preliv pruhu (levy a pravy konec ztmaveny kvuli kontrastu bileho textu, viz HANDOFF c. 113) */
+    --bg:#f2f5fa; --ink:#0d1622; --ink2:#5c6478; --violet:#8750f4; --line:#d6dce8;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  html,body{margin:0; padding:0; background:var(--bg); color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
-  .wrap{max-width:430px; margin:0 auto; padding:20px 20px calc(24px + env(safe-area-inset-bottom));
-    min-height:100dvh; display:flex; flex-direction:column;}
-  .screen{display:none; flex:1; flex-direction:column; animation:fade .18s ease-out;}
-  .screen.on{display:flex;}
-  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:"Unbounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-weight:500; line-height:1.4;}
+  .col{width:100%; max-width:460px; margin:0 auto; padding:0 24px;}
 
-  .logo{font-size:44px; font-weight:800; letter-spacing:1px; text-align:center; margin:36px 0 6px;}
-  .sub{color:var(--text2); text-align:center; font-size:15px; margin:0 0 4px;}
-  .date{color:var(--text2); text-align:center; font-size:14px; margin:0;}
-  .spacer{flex:1;}
-  .note{color:var(--text2); font-size:13px; text-align:center; line-height:1.5; margin:14px 0 0;}
+  /* barevny pruh */
+  .hero{background:linear-gradient(118deg,var(--c1) 0%,var(--c2) 52%,var(--c3) 100%); color:#fff; text-align:center; padding:calc(36px + env(safe-area-inset-top)) 0 92px;}
+  .hero img{display:block; width:88px; height:88px; margin:0 auto 22px; border-radius:22.5%; box-shadow:0 10px 26px rgba(20,10,70,.38);}
+  .hero h1{margin:0 0 20px; font-weight:800; font-size:clamp(32px,10.4vw,44px); letter-spacing:.01em; line-height:1.1; text-shadow:0 3px 10px rgba(20,20,60,.28);}
+  .hero h2{margin:0 0 16px; font-weight:800; font-size:clamp(18px,5.9vw,24px); line-height:1.3; text-shadow:0 2px 8px rgba(20,20,60,.28);}
+  .hero h2 span{display:block;}
+  .hero p{margin:0 auto; font-size:clamp(12.5px,3.6vw,14px); line-height:1.55; max-width:22em; color:#fff; text-shadow:0 1px 6px rgba(20,20,60,.3);}
 
-  .btn{display:block; width:100%; border:none; border-radius:18px; padding:17px 16px;
-    font-size:19px; font-weight:700; cursor:pointer; text-align:center;
-    transition:transform .08s ease; user-select:none;}
-  .btn:active{transform:scale(.97);}
-  .btn-accent{background:var(--accent); color:var(--on-accent);}
-  .btn-outline{background:var(--card); color:var(--text); border:2px solid var(--border);}
-  .btn+.btn{margin-top:12px;}
-  .btn.correct{background:var(--accent) !important; color:var(--on-accent) !important; border-color:var(--accent) !important;}
-  .btn.shake{animation:shake .3s;}
-  @keyframes shake{0%,100%{transform:translateX(0);} 25%{transform:translateX(-7px);} 75%{transform:translateX(7px);}}
+  /* svetla plocha */
+  .sheet{position:relative; margin-top:-36px; background:var(--bg); border-radius:34px 34px 0 0; padding:40px 0 8px;}
+  .cta{margin:0 0 4px;}
+  .cta .btn + .btn{margin-top:20px;}
+  .btn{position:relative; display:flex; align-items:center; justify-content:center; width:100%; min-height:58px; padding:12px 18px; border-radius:16px; text-align:center; text-decoration:none;
+       font-family:inherit; font-weight:800; font-size:clamp(11px,3.5vw,15px); line-height:1.3; letter-spacing:.02em; text-transform:uppercase; isolation:isolate;}
+  /* hrana (::before, pod plochou) a plocha (::after) jsou zvlast, aby preliv hrany nepřekryl pozadí tlačítka */
+  .btn::before{content:""; position:absolute; z-index:-2; left:3px; right:-3px; top:7px; bottom:-7px; border-radius:16px;}
+  .btn::after{content:""; position:absolute; z-index:-1; inset:0; border-radius:16px; background:var(--face);}
+  .btn--soon{--face:#fff; color:var(--ink2); cursor:default; user-select:none; -webkit-user-select:none; white-space:pre-line;}
+  .btn--soon::after{border:1px solid #c8cede;}
+  .btn--soon::before{background:linear-gradient(115deg,#96bee1,#afa0e1,#dca0c8);}
+  .btn--live{--face:var(--violet); color:#fff;}
+  .btn--live::before{background:linear-gradient(115deg,#26a0f5,#8750f4,#ec48aa);}
+  .btn--live:hover::after{filter:brightness(1.06);}
+  .btn--live:active{transform:translateY(2px);}
+  .meta{margin:20px 0 0; text-align:center; font-size:12px; color:var(--ink2);}
 
-  .hud{display:flex; justify-content:space-between; align-items:baseline; margin:4px 0 14px;}
-  .hud b{font-size:30px; font-weight:800;}
-  .hud span{color:var(--text2); font-size:15px;}
-  .flagcard{background:var(--card); border:2px solid var(--border); border-radius:20px;
-    padding:16px; margin-bottom:10px;}
-  .flagcard img{display:block; width:100%; height:auto; border-radius:8px;}
-  .question{color:var(--text2); text-align:center; font-size:15px; margin:10px 0 16px;}
+  .shot{margin:34px auto 0; max-width:350px;}
+  .shot img{display:block; width:100%; height:auto;}
 
-  .bigscore{font-size:64px; font-weight:800; text-align:center; margin:34px 0 2px;}
-  .timeline{color:var(--text2); text-align:center; font-size:17px; margin:0 0 18px;}
-  .squares{text-align:center; font-size:24px; letter-spacing:3px; margin:0 0 26px; word-break:break-all;}
-  .streak{color:var(--text2); text-align:center; font-size:15px; margin:14px 0 0;}
-  .collection{color:var(--text2); text-align:center; font-size:15px; margin:12px 0 0;}
-  .badge{display:inline-block; background:var(--card); border:1px solid var(--border);
-    border-radius:999px; color:var(--text2); font-size:14px; padding:6px 14px; margin-top:14px;}
-  .center{text-align:center;}
+  .points{list-style:none; margin:30px 0 0; padding:0;}
+  .points li{display:flex; align-items:flex-start; gap:18px; margin:0 0 30px;}
+  .ico{flex:none; width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,var(--c1),var(--c2) 55%,var(--c3)); display:flex; align-items:center; justify-content:center;}
+  .ico img{display:block; width:22px; height:22px; object-fit:contain;}
+  .points h3{margin:2px 0 6px; font-weight:800; font-size:15px; line-height:1.3; color:var(--ink); text-transform:uppercase;}
+  .points p{margin:0; font-size:12.5px; line-height:1.55; color:var(--ink2);}
+  .sheet .cta--end{margin-top:14px;}
+
+  footer{margin-top:36px; padding:0 0 calc(30px + env(safe-area-inset-bottom)); text-align:center; font-size:12px; color:var(--ink2);}
+  footer .col{border-top:1px solid var(--line); padding-top:22px;}
+  footer a, footer button{color:var(--violet); font:inherit; font-weight:500; text-decoration:underline; text-underline-offset:3px; background:none; border:0; padding:6px 4px; cursor:pointer;}
+  footer .links{display:flex; flex-wrap:wrap; justify-content:center; gap:2px 14px; margin-bottom:12px;}
+  footer .lang{margin:4px 0 14px;}
+  footer .lang button[aria-pressed="true"]{color:var(--ink); font-weight:800; text-decoration:none; cursor:default;}
+  footer p{margin:0; font-size:11px;}
+  a:focus-visible, button:focus-visible{outline:3px solid #1c8ce8; outline-offset:3px; border-radius:6px;}
+  .btn--live:focus-visible{outline-color:#0d1622;}
 </style>
 </head>
 <body>
-<div class="wrap">
+<header class="hero">
+  <div class="col">
+    <img src="img/appicon.png" width="176" height="176" alt="FlagCup">
+    <h1>FLAGCUP</h1>
+    <h2><span data-i18n="h1">Can you name all</span><span data-i18n="h2">197 flags of the world?</span></h2>
+    <p data-i18n="sub">A flag quiz with a daily challenge and a world leaderboard.</p>
+  </div>
+</header>
 
-  <section id="s-intro" class="screen">
-    <h1 class="logo">FLAGQUIZ</h1>
-    <p class="sub" data-i18n="sub"></p>
-    <p class="date" id="intro-date"></p>
-    <p class="center" id="intro-streak" style="display:none"><span class="badge" id="intro-streak-text"></span></p>
-    <div class="spacer"></div>
-    <button class="btn btn-accent" id="btn-play" data-i18n="play"></button>
-    <p class="note" data-i18n="intro-note"></p>
-  </section>
+<main class="sheet">
+  <div class="col">
+    <div class="cta" data-cta><span class="btn btn--soon" aria-disabled="true">COMING SOON TO THE APP STORE<br>AND GOOGLE PLAY</span></div>
+    <p class="meta" data-i18n="meta">iPhone · Android · free · 30 languages</p>
 
-  <section id="s-game" class="screen">
-    <div class="hud"><b id="g-timer">0</b><span id="g-progress">1/10</span></div>
-    <div class="flagcard"><img id="g-flag" alt="?" src=""></div>
-    <p class="question" data-i18n="question"></p>
-    <div id="g-answers"></div>
-  </section>
+    <figure class="shot" style="margin-left:auto;margin-right:auto">
+      <!-- bez skriptu se ukaze anglicky snimek z <noscript>; se skriptem se nacte jen snimek ve zvolenem jazyce -->
+      <img id="shot" width="700" height="1080" alt="The FlagCup home screen: play button, daily challenge, flag of the day, practice, expert and survivor modes">
+      <noscript><img src="img/home-en.jpg" width="700" height="1080" alt="The FlagCup home screen: play button, daily challenge, flag of the day, practice, expert and survivor modes"><style>#shot{display:none}</style></noscript>
+    </figure>
 
-  <section id="s-result" class="screen">
-    <p class="sub" id="r-date"></p>
-    <div class="bigscore" id="r-score"></div>
-    <p class="timeline" id="r-time"></p>
-    <p class="squares" id="r-squares"></p>
-    <p class="collection" id="r-collection"></p>
-    <div class="spacer"></div>
-    <button class="btn btn-accent" id="btn-share" data-i18n="share"></button>
-    <p class="streak" id="r-streak"></p>
-    <p class="note" data-i18n="tomorrow"></p>
-  </section>
+    <ul class="points">
+      <li><span class="ico"><img src="img/icon-calendar.png" width="72" height="83" alt=""></span><div><h3 data-i18n="p1h">Daily challenge</h3><p data-i18n="p1">The same 10 flags for the whole world. One try a day.</p></div></li>
+      <li><span class="ico"><img src="img/icon-hourglass.png" width="66" height="88" alt=""></span><div><h3 data-i18n="p2h">Survivor</h3><p data-i18n="p2">The clock is ticking. Every correct answer adds time. How long can you last?</p></div></li>
+      <li><span class="ico"><img src="img/icon-trophy-app.png" width="96" height="90" alt=""></span><div><h3 data-i18n="p3h">World leaderboard</h3><p data-i18n="p3">See how you rank against players worldwide, today, this week and all time.</p></div></li>
+    </ul>
 
-  <p class="note"><a href="soukromi.html" style="color:var(--text2)">Zásady soukromí · Privacy</a></p>
-</div>
-<!-- Analytika (GoatCounter): az bude ucet, odkomentuj a dopln svuj kod misto MUJKOD:
-<script data-goatcounter="https://MUJKOD.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
--->
-<script src="data.js"></script>
-<script src="app.js"></script>
+    <div class="cta cta--end" data-cta><span class="btn btn--soon" aria-disabled="true">COMING SOON TO THE APP STORE<br>AND GOOGLE PLAY</span></div>
+  </div>
+</main>
+
+<footer>
+  <div class="col">
+    <div class="links">
+      <a href="soukromi.html" data-i18n="privacy">Privacy Policy</a>
+      <a href="mailto:midnight3sro@gmail.com" data-i18n="contact">Contact &amp; support</a>
+    </div>
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="cs" aria-pressed="false">Česky</button><button type="button" data-lang="en" aria-pressed="true">English</button></div>
+    <p>© 2026 Midnight tree s.r.o.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // ---- Stav tlacitek do obchodu: JEDINY prepinac, ktery se v den vydani meni ----
+  // STORES_LIVE = false: neaktivni napis „JIZ BRZY V APP STORU A NA GOOGLE PLAY“.
+  // STORES_LIVE = true: dve tlacitka pod sebou (na Androidu je Google Play prvni, jinde App Store). Obchod s prazdnym odkazem se neukaze.
+  // V den vydani navic: odkomentovat <meta name="apple-itunes-app"> v hlavicce.
+  // Mereni kampane v App Storu (nepovinne): pridat k odkazu ?pt=TOKEN_POSKYTOVATELE&ct=web&mt=8 (pt z App Store Connect → Analytika → Kampane).
+  var STORES_LIVE = false;
+  var APP_STORE_URL = "https://apps.apple.com/app/id6815764928";
+  var PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=cz.midnighttree.flagcup";
+
+  var T = {
+    en: {
+      title: "FlagCup – Can you name all 197 flags of the world?",
+      h1: "Can you name all", h2: "197 flags of the world?", sub: "A flag quiz with a daily challenge and a world leaderboard.",
+      soon: "COMING SOON TO THE APP STORE\nAND GOOGLE PLAY", liveIos: "DOWNLOAD ON THE APP STORE", livePlay: "GET IT ON GOOGLE PLAY", meta: "iPhone · Android · free · 30 languages",
+      p1h: "Daily challenge", p1: "The same 10 flags for the whole world. One try a day.",
+      p2h: "Survivor", p2: "The clock is ticking. Every correct answer adds time. How long can you last?",
+      p3h: "World leaderboard", p3: "See how you rank against players worldwide, today, this week and all time.",
+      privacy: "Privacy Policy", contact: "Contact & support",
+      alt: "The FlagCup home screen: play button, daily challenge, flag of the day, practice, expert and survivor modes", shot: "img/home-en.jpg"
+    },
+    cs: {
+      title: "FlagCup – Poznáš všech 197 vlajek světa?",
+      h1: "Poznáš všech", h2: "197 vlajek světa?", sub: "Kvíz vlajek s denní výzvou a světovým žebříčkem.",
+      soon: "JIŽ BRZY V APP STORU\nA NA GOOGLE PLAY", liveIos: "STÁHNOUT V APP STORU", livePlay: "STÁHNOUT NA GOOGLE PLAY", meta: "iPhone · Android · zdarma · 30 jazyků",
+      p1h: "Denní výzva", p1: "Stejných 10 vlajek pro celý svět. Jeden pokus denně.",
+      p2h: "Survivor", p2: "Čas běží. Každá správná odpověď ti ho přidá. Jak dlouho vydržíš?",
+      p3h: "Světový žebříček", p3: "Porovnej se s hráči z celého světa, dnes, tento týden i celkově.",
+      privacy: "Zásady ochrany soukromí", contact: "Kontakt a podpora",
+      alt: "Domovská obrazovka FlagCup: tlačítko Hrát, denní výzva, vlajka dne, doučování, expert a survivor", shot: "img/home-cs.jpg"
+    }
+  };
+
+  function stored() { try { return localStorage.getItem("flagcup-lang"); } catch (e) { return null; } }
+  function store(l) { try { localStorage.setItem("flagcup-lang", l); } catch (e) {} }
+  function initial() {
+    var s = stored(); if (s === "cs" || s === "en") return s;
+    var n = (navigator.language || (navigator.languages && navigator.languages[0]) || "en").toLowerCase();
+    return (n.indexOf("cs") === 0 || n.indexOf("sk") === 0) ? "cs" : "en";
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+
+  // Poradi obchodu: na Androidu Google Play prvni, jinde App Store. Obchod bez odkazu se vynecha.
+  function storeList(t) {
+    var ios = { url: APP_STORE_URL, text: t.liveIos }, play = { url: PLAY_STORE_URL, text: t.livePlay };
+    var order = /android/i.test(navigator.userAgent || "") ? [play, ios] : [ios, play], out = [];
+    for (var i = 0; i < order.length; i++) if (order[i].url) out.push(order[i]);
+    return out;
+  }
+
+  function apply(lang) {
+    var t = T[lang];
+    document.documentElement.lang = lang;
+    document.title = t.title;
+    var nodes = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < nodes.length; i++) { var k = nodes[i].getAttribute("data-i18n"); if (t[k] != null) nodes[i].textContent = t[k]; }
+    var cta = document.querySelectorAll("[data-cta]");
+    for (var j = 0; j < cta.length; j++) {
+      cta[j].textContent = "";
+      var stores = STORES_LIVE ? storeList(t) : [];
+      for (var k = 0; k < stores.length; k++) { var a = el("a", "btn btn--live", stores[k].text); a.href = stores[k].url; cta[j].appendChild(a); }
+      if (!stores.length) { var s = el("span", "btn btn--soon", t.soon); s.setAttribute("aria-disabled", "true"); cta[j].appendChild(s); }
+    }
+    var shot = document.getElementById("shot"); shot.src = t.shot; shot.alt = t.alt;
+    var btns = document.querySelectorAll("[data-lang]");
+    for (var b = 0; b < btns.length; b++) btns[b].setAttribute("aria-pressed", btns[b].getAttribute("data-lang") === lang ? "true" : "false");
+  }
+
+  var lang = initial();
+  if (lang !== "en") apply(lang); else apply("en");
+  var buttons = document.querySelectorAll("[data-lang]");
+  for (var i = 0; i < buttons.length; i++) buttons[i].addEventListener("click", function () {
+    var l = this.getAttribute("data-lang"); store(l); apply(l);
+  });
+})();
+</script>
 </body>
 </html>
